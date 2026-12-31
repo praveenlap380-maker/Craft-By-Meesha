@@ -1,25 +1,17 @@
-CRAFT BY MEESHA — WEBSITE FILES
+CRAFT BY MEESHA — UPDATED WEBSITE
 
-UPLOAD
-1. Keep index.html in the root of your GitHub repository.
-2. Keep the images folder beside index.html.
-3. Upload/replace index.html and upload the images folder.
-4. Commit changes and wait for GitHub Pages to publish.
+Files: index.html and images/ (keep the images folder beside index.html).
 
-CONTACTS
-WhatsApp: 0758798907 (WhatsApp link uses +94 75 879 8907)
+Contact links included:
+WhatsApp: https://wa.me/94758798907 (0758798907)
 TikTok: https://www.tiktok.com/@meesha0518
 Facebook: https://www.facebook.com/share/1EproUWwqC/
-Instagram: https://www.instagram.com/craftbymeesha/
+Instagram: https://www.instagram.com/craftbymeesha
 
-DELIVERY & PAYMENT
-Islandwide delivery throughout Sri Lanka, doorstep delivery and Cash on Delivery. Customers pay when their parcel is delivered. Delivery charges and delivery timing should be confirmed with the customer.
+Delivery: Islandwide delivery throughout Sri Lanka, doorstep delivery and Cash on Delivery. Pay when the parcel arrives. Delivery charge and delivery time are confirmed with the customer.
 
-COD ORDER FLOW
-Checkout opens WhatsApp with the cart and customer delivery details pre-filled. Customer must press Send in WhatsApp to submit the order. This is not an automated order database or payment gateway.
+COD: Checkout opens a WhatsApp message containing the order and customer details. The customer must press Send in WhatsApp.
 
-PRODUCT SWIPE
-Product photo areas animate sideways on touch swipe. This project currently has one supplied photo per product. Real front/back image switching requires additional photos for each product.
+Animations: purple gradient motion, hover effects, reveal effects and touch swipe animation on product photo panels. The current supplied assets have one image per product, so swipe animates the panel but cannot show an alternate front/back photo until additional images are supplied.
 
-LOGO
-The existing text wordmark is retained until the original logo image is available. The original logo will not be redesigned or altered.
+Logo: unchanged; no replacement logo image has been supplied yet.
