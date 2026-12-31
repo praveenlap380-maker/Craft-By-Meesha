@@ -1,8 +1,17 @@
-CRAFT BY MEESHA — WEBSITE
-1. Extract this ZIP file.
-2. Open the craft_by_meesha folder in VS Code.
-3. Open index.html in a browser, or use the Live Server extension.
-4. Keep the images folder beside index.html.
+CRAFT BY MEESHA — UPDATED WEBSITE
 
-The website includes product browsing, filters, search, wishlist count, size selection, cart, photo upload preview, collection and about sections.
-Virtual Try-On is a local photo preview demo only. Checkout is a demo and does not yet send orders or process payments.
+Files: index.html and images/ (keep the images folder beside index.html).
+
+Contact links included:
+WhatsApp: https://wa.me/94758798907 (0758798907)
+TikTok: https://www.tiktok.com/@meesha0518
+Facebook: https://www.facebook.com/share/1EproUWwqC/
+Instagram: https://www.instagram.com/craftbymeesha
+
+Delivery: Islandwide delivery throughout Sri Lanka, doorstep delivery and Cash on Delivery. Pay when the parcel arrives. Delivery charge and delivery time are confirmed with the customer.
+
+COD: Checkout opens a WhatsApp message containing the order and customer details. The customer must press Send in WhatsApp.
+
+Animations: purple gradient motion, hover effects, reveal effects and touch swipe animation on product photo panels. The current supplied assets have one image per product, so swipe animates the panel but cannot show an alternate front/back photo until additional images are supplied.
+
+Logo: unchanged; no replacement logo image has been supplied yet.
