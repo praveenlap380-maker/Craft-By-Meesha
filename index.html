@@ -37,6 +37,47 @@
 .btn:hover:after{transform:translateX(120%)}
 @keyframes priceGlow{from{filter:brightness(1)}to{filter:brightness(1.25)}}
 
+
+/* === Craft By Meesha Premium Effects v2 === */
+.product, .card, .product-card, .item {
+  transform-style: preserve-3d;
+  perspective: 1000px;
+  transition: transform .35s ease, box-shadow .35s ease;
+}
+.product:hover, .card:hover, .product-card:hover, .item:hover {
+  transform: translateY(-12px) rotateX(4deg) rotateY(-4deg);
+  box-shadow: 0 25px 50px rgba(0,0,0,.18);
+}
+.product img, .card img, .product-card img, .item img {
+  transition: transform .45s ease;
+  transform: translateZ(0);
+}
+.product:hover img, .card:hover img, .product-card:hover img, .item:hover img {
+  transform: scale(1.08) translateZ(25px);
+}
+.price, .product-price, .amount {
+  animation: cbmPrice 2.5s infinite alternate;
+}
+@keyframes cbmPrice {
+  from { transform: translateY(0); }
+  to { transform: translateY(-3px); }
+}
+button, .btn, a.btn {
+  position: relative;
+  overflow: hidden;
+}
+button:after, .btn:after, a.btn:after {
+  content:"";
+  position:absolute;
+  top:0; left:-120%;
+  width:80%; height:100%;
+  background:linear-gradient(120deg, transparent, rgba(255,255,255,.55), transparent);
+  transition:.6s;
+}
+button:hover:after, .btn:hover:after, a.btn:hover:after {
+  left:130%;
+}
+
 </style></head><body>
 <div class="announcement">✦ ISLANDWIDE DELIVERY · DOORSTEP DELIVERY · CASH ON DELIVERY · PAY WHEN YOUR ORDER ARRIVES ✦</div>
 <header class="header"><a class="brand" href="#home">CRAFT BY MEESHA<small>TIMELESS FASHION</small></a><nav class="nav"><a href="#home">Home</a><a href="#shop">Our Frocks</a><a href="#tryon">Virtual Try-On</a><a href="#story">About</a><a href="#contact">Contact</a></nav><div class="head-actions"><button class="circle-btn" aria-label="Open shopping bag" onclick="openBag()">♧<span class="count" id="bagCount">0</span></button><button class="circle-btn" aria-label="Menu" onclick="document.getElementById('shop').scrollIntoView()">☰</button></div></header>
