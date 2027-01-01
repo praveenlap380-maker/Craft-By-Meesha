@@ -25,6 +25,18 @@
 @keyframes photoSwipeNext{0%{transform:translateX(0) scale(1);opacity:1}45%{transform:translateX(-32px) scale(.97);opacity:.35}100%{transform:translateX(0) scale(1);opacity:1}}
 @keyframes photoSwipePrev{0%{transform:translateX(0) scale(1);opacity:1}45%{transform:translateX(32px) scale(.97);opacity:.35}100%{transform:translateX(0) scale(1);opacity:1}}
 @media(max-width:640px){.social-links a{font-size:9px;padding:9px 12px}}
+
+/* Craft By Meesha Premium V2 enhancements */
+.product{transform-style:preserve-3d;perspective:900px}
+.product:hover{transform:translateY(-10px) rotateX(3deg) rotateY(-3deg)}
+.photo img{will-change:transform}
+.product:hover .photo img{transform:scale(1.10) translateZ(18px)}
+.price{animation:priceGlow 2.5s ease-in-out infinite alternate}
+.btn{position:relative;overflow:hidden}
+.btn:after{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-120%);transition:.5s}
+.btn:hover:after{transform:translateX(120%)}
+@keyframes priceGlow{from{filter:brightness(1)}to{filter:brightness(1.25)}}
+
 </style></head><body>
 <div class="announcement">✦ ISLANDWIDE DELIVERY · DOORSTEP DELIVERY · CASH ON DELIVERY · PAY WHEN YOUR ORDER ARRIVES ✦</div>
 <header class="header"><a class="brand" href="#home">CRAFT BY MEESHA<small>TIMELESS FASHION</small></a><nav class="nav"><a href="#home">Home</a><a href="#shop">Our Frocks</a><a href="#tryon">Virtual Try-On</a><a href="#story">About</a><a href="#contact">Contact</a></nav><div class="head-actions"><button class="circle-btn" aria-label="Open shopping bag" onclick="openBag()">♧<span class="count" id="bagCount">0</span></button><button class="circle-btn" aria-label="Menu" onclick="document.getElementById('shop').scrollIntoView()">☰</button></div></header>
