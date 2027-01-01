@@ -109,10 +109,43 @@ function addToBag(product, size) {
   document.getElementById("bagDrawer").classList.add("open");
 }
 
+const DELIVERY_CHARGE = 450;
+
+function initBrandLogo() {
+  const img = document.getElementById("brandLogoImg");
+  const txt = document.getElementById("brandLogoText");
+  if (!img || !txt) return;
+  const candidates = ["images/logo.png", "images/logo.jpg", "images/logo.jpeg", "images/logo.webp"];
+  let idx = 0;
+  const tryNext = () => {
+    if (idx >= candidates.length) {
+      img.classList.add("hidden");
+      txt.classList.remove("hidden");
+      return;
+    }
+    const src = candidates[idx++];
+    const probe = new Image();
+    probe.onload = () => {
+      img.src = src;
+      img.classList.remove("hidden");
+      txt.classList.add("hidden");
+    };
+    probe.onerror = tryNext;
+    probe.src = src;
+  };
+  tryNext();
+}
+
 function renderBag() {
   const count = state.bag.reduce((s, i) => s + i.qty, 0);
-  const total = state.bag.reduce((s, i) => s + i.price * i.qty, 0);
+  const subtotal = state.bag.reduce((s, i) => s + i.price * i.qty, 0);
+  const delivery = count > 0 ? DELIVERY_CHARGE : 0;
+  const total = subtotal + delivery;
   document.getElementById("bagCount").textContent = count;
+  const subEl = document.getElementById("bagSubtotal");
+  const delEl = document.getElementById("bagDelivery");
+  if (subEl) subEl.textContent = formatRs(subtotal);
+  if (delEl) delEl.textContent = formatRs(delivery);
   document.getElementById("bagTotal").textContent = formatRs(total);
   const box = document.getElementById("bagItems");
   if (!state.bag.length) {
@@ -136,6 +169,7 @@ function removeBag(idx) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  initBrandLogo();
   renderPicker();
   renderFrocks();
   renderBag();
@@ -210,6 +244,8 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("closeBagBtn").addEventListener("click", () => document.getElementById("bagDrawer").classList.remove("open"));
   document.getElementById("checkoutBtn").addEventListener("click", () => {
     if (!state.bag.length) return;
-    document.getElementById("checkoutMsg").textContent = "Cash-on-Delivery order reserved!";
+    const subtotal = state.bag.reduce((s, i) => s + i.price * i.qty, 0);
+    const total = subtotal + DELIVERY_CHARGE;
+    document.getElementById("checkoutMsg").textContent = `Cash-on-Delivery order reserved! Total (incl. Rs. 450 delivery): ${formatRs(total)}`;
   });
 });
