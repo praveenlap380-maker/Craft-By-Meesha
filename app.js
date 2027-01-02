@@ -52,7 +52,7 @@ function renderProducts(){
  $('wishlistButton').setAttribute('aria-pressed',String(onlyWish));
  $('clearWishlist').hidden=!onlyWish;
  $('resultCount').textContent=(onlyWish?'Wishlist · ':'')+list.length+' '+(list.length===1?'style':'styles');
- $('products').innerHTML=list.length?list.map((p,i)=>'<article class="product-card" style="animation-delay:'+Math.min(i,5)*.045+'s"><div class="product-img-wrap"><button class="product-media '+(p.back?'cutout':'')+'" data-open="'+esc(p.id)+'" aria-label="View '+esc(p.name)+'"><img src="'+esc(p.image)+'" alt="'+esc(p.name)+'" loading="lazy">'+(p.back?'<span class="media-note">FRONT / BACK</span>':'')+'</button>'+(p.new?'<span class="new-tag">NEW</span>':'')+'<button class="wish-btn '+(wish.has(p.id)?'active':'')+'" aria-label="'+(wish.has(p.id)?'Remove from':'Add to')+' wishlist: '+esc(p.name)+'" aria-pressed="'+wish.has(p.id)+'" data-wish="'+esc(p.id)+'">'+(wish.has(p.id)?'♥':'♡')+'</button></div><div class="product-info"><h3>'+esc(p.name)+'</h3><p class="price">'+money(p.price)+'</p><button class="btn secondary" data-open="'+esc(p.id)+'">View 3D look <span>↗</span></button></div></article>').join(''):'<div class="no-results">'+(onlyWish?'No matching saved frocks.':'No frocks match your filters.')+'<br><button class="plain" id="resetFilters">Browse all frocks</button></div>';
+ $('products').innerHTML=list.length?list.map((p,i)=>'<article class="product-card" style="animation-delay:'+Math.min(i,5)*.045+'s"><div class="product-img-wrap"><button class="product-media '+(p.back||p.cutout?'cutout':'')+'" data-open="'+esc(p.id)+'" aria-label="View '+esc(p.name)+'"><img src="'+esc(p.image)+'" alt="'+esc(p.name)+'" loading="lazy">'+(p.back?'<span class="media-note">FRONT / BACK</span>':p.cutout?'<span class="media-note">3D LOOK</span>':'')+'</button>'+(p.new?'<span class="new-tag">NEW</span>':'')+'<button class="wish-btn '+(wish.has(p.id)?'active':'')+'" aria-label="'+(wish.has(p.id)?'Remove from':'Add to')+' wishlist: '+esc(p.name)+'" aria-pressed="'+wish.has(p.id)+'" data-wish="'+esc(p.id)+'">'+(wish.has(p.id)?'♥':'♡')+'</button></div><div class="product-info"><h3>'+esc(p.name)+'</h3><p class="price">'+money(p.price)+'</p><button class="btn secondary" data-open="'+esc(p.id)+'">View 3D look <span>↗</span></button></div></article>').join(''):'<div class="no-results">'+(onlyWish?'No matching saved frocks.':'No frocks match your filters.')+'<br><button class="plain" id="resetFilters">Browse all frocks</button></div>';
 }
 function resetFilters(){filter='All';onlyWish=false;$('search').value='';$('sort').value='default';document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter==='All'));renderProducts();}
 $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));renderProducts();});
@@ -83,8 +83,8 @@ function openProduct(id,auto=false){
  const p=byId(id);if(!p)return;stopSpin();current=p;chosenSize=sizes.includes('M')?'M':sizes[0];lastFace='';angle=0;
  $('detailName').textContent=p.name;$('detailPrice').textContent=money(p.price);$('detailDescription').textContent=p.description??'';
  $('backView').hidden=!p.back;
- $('viewHint').textContent=p.back?'Drag karala harawanna · Front & back photo spin (3D style)':'Drag karala harawanna · Single photo tilt preview';
- $('detailTry').hidden=!p.mask;
+ $('viewHint').textContent=p.back?'Drag karala harawanna · Front & back photo spin (3D style)':p.cutout?'Drag karala harawanna · Garment-only photo tilt (3D style)':'Drag karala harawanna · Single photo tilt preview';
+ $('detailTry').hidden=!(p.mask||p.tryOn);
  $('addBag').innerHTML=Number.isFinite(p.price)?'Add to bag <span>＋</span>':'Ask price on WhatsApp <span>↗</span>';
  renderSizes();updateDetailWish();applyAngle(0);openDialog(productDialog);if(auto&&!matchMedia('(prefers-reduced-motion: reduce)').matches)startSpin();
 }
@@ -106,7 +106,7 @@ $('addBag').addEventListener('click',()=>{
  if(row)row.qty=Math.min(99,row.qty+1);else bag.push({id:current.id,size:chosenSize,qty:1});
  const name=current.name;updateBag();closeDialog(productDialog);toast(name+' added to bag');openDialog(bagDialog);
 });
-$('detailTry').addEventListener('click',()=>{if(current?.mask){setTry(current.id);closeDialog(productDialog);$('tryon').scrollIntoView({behavior:'smooth'});}});
+$('detailTry').addEventListener('click',()=>{if(current&&(current.mask||current.tryOn)){setTry(current.id);closeDialog(productDialog);$('tryon').scrollIntoView({behavior:'smooth'});}});
 function total(){return bag.reduce((sum,x)=>sum+byId(x.id).price*x.qty,0);}
 function updateBag(){
  save('cbm-bag-v3',bag);$('bagCount').textContent=bag.reduce((sum,x)=>sum+x.qty,0);$('bagTotal').textContent=money(total());$('checkoutButton').disabled=!bag.length;
@@ -117,10 +117,10 @@ $('bagButton').addEventListener('click',()=>openDialog(bagDialog));
 $('checkoutButton').addEventListener('click',()=>{if(!bag.length)return;$('checkoutSummary').innerHTML=bag.map(x=>'<p>'+esc(byId(x.id).name)+' · '+esc(x.size)+' × '+x.qty+' — '+money(byId(x.id).price*x.qty)+'</p>').join('')+'<strong>Subtotal: '+money(total())+'</strong>';closeDialog(bagDialog);openDialog(checkoutDialog);});
 $('checkoutForm').addEventListener('submit',e=>{e.preventDefault();if(!bag.length){closeDialog(checkoutDialog);return;}const f=new FormData(e.target);const rows=bag.map(x=>byId(x.id).name+' | Size '+x.size+' | Qty '+x.qty+' | '+money(byId(x.id).price*x.qty));const msg=['NEW COD ORDER — CRAFT BY MEESHA','',...rows,'','Subtotal: '+money(total()),'Delivery fee: please confirm','Payment: Cash on Delivery','','Name: '+f.get('name'),'Phone: '+f.get('phone'),'Address: '+f.get('address'),'District: '+f.get('district'),'Note: '+(f.get('note')||'None')].join('\n');whatsapp(msg);closeDialog(checkoutDialog);e.target.reset();toast('Review and press Send in WhatsApp. Your bag is kept until you remove the items.');});
 // Local-only garment overlay. No network, facial/body processing or image service.
-const tryProducts=products.filter(p=>p.mask);
-let tryId=tryProducts[0]?.id, photoURL='', placement={x:50,y:45}, markMode=false, overlayDrag=null;
+const tryProducts=products.filter(p=>p.mask||p.tryOn);
+let tryId=tryProducts.find(p=>p.id===store.featuredId)?.id||tryProducts[0]?.id, photoURL='', placement={x:50,y:45}, markMode=false, overlayDrag=null;
 const photoStage=$('photoStage'), overlay=$('garmentOverlay');
-function setTry(id){const p=byId(id);if(!p?.mask)return;tryId=id;$('demoDress').src=p.image;$('demoDress').alt=p.name;overlay.style.backgroundImage='url("'+p.image+'")';overlay.style.maskImage='url("'+p.mask+'")';$('tryOptions').innerHTML=tryProducts.map(x=>'<button class="try-option '+(x.id===tryId?'active':'')+'" data-try="'+esc(x.id)+'" aria-pressed="'+(x.id===tryId)+'"><img src="'+esc(x.image)+'" alt="">'+esc(x.name)+'</button>').join('');updateOverlay();}
+function setTry(id){const p=byId(id);if(!p||!(p.mask||p.tryOn))return;tryId=id;$('demoDress').src=p.image;$('demoDress').alt=p.name;overlay.style.backgroundImage='url("'+p.image+'")';overlay.style.maskImage=p.mask?'url("'+p.mask+'")':'none';$('tryOptions').innerHTML=tryProducts.map(x=>'<button class="try-option '+(x.id===tryId?'active':'')+'" data-try="'+esc(x.id)+'" aria-pressed="'+(x.id===tryId)+'"><img src="'+esc(x.image)+'" alt="">'+esc(x.name)+'</button>').join('');updateOverlay();}
 function updateOverlay(){
  const s=Number($('scale').value)/100,w=Number($('width').value)/100,l=Number($('length').value)/100,t=Number($('tilt').value);
  $('scaleValue').textContent=Math.round(s*100)+'%';$('widthValue').textContent=Math.round(w*100)+'%';$('lengthValue').textContent=Math.round(l*100)+'%';$('tiltValue').textContent=t+'°';
