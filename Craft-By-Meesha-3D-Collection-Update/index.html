@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f4fc"><meta name="description" content="Craft By Meesha — discover the 2027 frock collection. Shop in LKR and explore interactive garment previews.">
+<title>Craft By Meesha | New Collection 2027</title>
+<link rel="stylesheet" href="styles.css"><script src="products.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<div class="announcement">Islandwide delivery <span>✦</span> Cash on delivery <span>✦</span> Sri Lanka</div>
+<header class="header">
+ <a href="#home" class="brand" aria-label="Craft By Meesha home"><span class="monogram">M</span><span>CRAFT BY MEESHA<small>FASHION ATELIER</small></span></a>
+ <nav id="nav" aria-label="Main navigation"><a href="#home">Home</a><a href="#shop">Collection</a><a href="#tryon">Try-on studio</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+ <div class="header-actions"><button class="icon-button" id="wishlistButton" aria-label="Show wishlist">♡<span class="bubble" id="wishCount">0</span></button><button class="icon-button bag-icon" id="bagButton" aria-label="Open shopping bag"><span class="bag-drawing"></span><span class="bubble" id="bagCount">0</span></button><button id="menuButton" class="icon-button menu-button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">☰</button></div>
+</header>
+<main id="home">
+ <section class="hero wrap">
+  <div class="hero-copy">
+   <div class="eyebrow"><span></span> THE 2027 EDIT</div>
+   <h1>New collection<br><em>in bloom.</em></h1>
+   <p>Elevate your everyday style with dresses made for beautiful moments.</p>
+   <p class="sinhala hero-si" lang="si">අලුත් විලාසිතාවකින් හැඩවෙන්න.</p>
+   <div class="actions"><button class="btn primary" id="heroView">Explore 3D look <span>↗</span></button><a class="btn secondary" href="#tryon">Try it on <span>→</span></a></div>
+   <a href="#shop" class="text-link">SHOP THE COLLECTION <span>↓</span></a>
+  </div>
+  <div class="hero-stage" id="heroStage">
+   <div class="stage-arch"></div><div class="stage-orbit orbit-one"></div><div class="stage-orbit orbit-two"></div><div class="pedestal"></div><div id="particles" aria-hidden="true"></div>
+   <div class="hero-float" id="heroFloat"><div class="hero-rotator" id="heroRotator"><img id="heroDress" class="turn-face front-face" alt="Featured dress" draggable="false"><img id="heroDressBack" class="turn-face back-face" alt="" aria-hidden="true" draggable="false" hidden></div></div>
+   <div class="stage-tag"><span class="live-dot"></span> INTERACTIVE PREVIEW</div>
+   <div class="hero-product"><div><small>FEATURED STYLE</small><strong id="heroName"></strong></div><button class="circle-arrow" id="heroDetails" aria-label="View featured dress">↗</button></div>
+   <div class="stage-pages" id="heroPages" aria-label="Choose featured dress"></div>
+  </div>
+ </section>
+ <div class="benefit-strip"><span>✦ &nbsp; ISLANDWIDE DELIVERY</span><span>✦ &nbsp; CASH ON DELIVERY</span><span>✦ &nbsp; YOUR EVERYDAY ELEGANCE</span></div>
+ <section class="section wrap reveal" id="tryon">
+  <div class="section-heading"><div><div class="eyebrow"><span></span> THE STYLE STUDIO</div><h2>Virtual Try-On</h2></div><p lang="si" class="sinhala">ඔයාගේ photo එකක් තෝරලා, කැමති frock එකක style preview එක බලන්න.</p></div>
+  <div class="try-layout">
+   <div class="glass preview-panel">
+    <div class="panel-header"><h3>Photo preview</h3><span class="micro">PRIVATE · ON DEVICE</span></div>
+    <div class="photo-stage" id="photoStage">
+     <div id="emptyPreview" class="empty-preview"><span class="upload-symbol">↥</span><strong lang="si">Photo එක තෝරන්න</strong><p lang="si">ඔයා කැමති photo එකක් භාවිතා කරන්න, නැත්නම් පහළ තියෙන frock එක තනිව බලන්න.</p><label for="userPhoto" class="btn primary">Upload photo</label></div>
+     <img id="photoImage" alt="Your private style preview" hidden>
+     <div id="garmentOverlay" class="garment-overlay" hidden></div>
+     <img id="demoDress" class="demo-dress" alt="Selected garment style" draggable="false">
+     <span class="photo-corner">STYLE PREVIEW</span>
+    </div>
+    <input id="userPhoto" type="file" accept="image/*" class="sr-only">
+    <div class="preview-actions"><button class="btn secondary compact" id="changePhoto">Change photo</button><button class="plain" id="clearPhoto">Remove photo</button></div>
+    <p class="helper sinhala" lang="si">Photo එක browser එකෙන් පිටතට යවන්නේ නැහැ. මෙය style preview එකක් විතරයි; නියම fitting එකක් නොවේ.</p>
+   </div>
+   <div class="glass try-controls">
+    <div class="panel-header"><h3><span class="step-dot">1</span> Frock එකක් තෝරන්න</h3></div>
+    <div id="tryOptions" class="try-options"></div>
+    <div class="divider"></div>
+    <div class="panel-header"><h3><span class="step-dot">2</span> Frock එක adjust කරන්න</h3></div>
+    <div class="sliders">
+     <label>Size <output id="scaleValue">100%</output><input id="scale" type="range" min="40" max="180" value="100"></label>
+     <label>Width <output id="widthValue">100%</output><input id="width" type="range" min="50" max="150" value="100"></label>
+     <label>Length <output id="lengthValue">100%</output><input id="length" type="range" min="50" max="150" value="100"></label>
+     <label>Tilt <output id="tiltValue">0°</output><input id="tilt" type="range" min="-40" max="40" value="0"></label>
+    </div>
+    <p class="helper sinhala" lang="si">Photo එකක් තෝරාගත් පසු frock එක drag කරලා තැන වෙනස් කරන්න. මේ controls වලින් වෙනස් වෙන්නේ frock layer එක විතරයි.</p>
+    <div class="actions"><button class="btn secondary compact" id="markPosition">Position mark කරන්න</button><button class="plain" id="resetPreview">Reset</button></div>
+    <p id="tryStatus" class="helper" role="status"></p>
+    <button class="btn primary full" id="tryDetails">View this frock <span>↗</span></button>
+   </div>
+  </div>
+ </section>
+ <section class="section wrap reveal" id="shop">
+  <div class="section-heading"><div><div class="eyebrow"><span></span> FIND YOUR FAVOURITE</div><h2>Our Frocks</h2></div><p class="sinhala" lang="si">ඔයාට ගැළපෙන විලාසිතාව තෝරන්න.</p></div>
+  <div class="shop-tools"><div class="filter-tabs" id="filters" aria-label="Filter garments"><button class="active" data-filter="All">All</button><button data-filter="Mini">Mini</button><button data-filter="Midi">Midi</button><button data-filter="New">New arrivals</button></div><div class="search-tools"><input id="search" type="search" placeholder="Search frocks…" aria-label="Search frocks"><select id="sort" aria-label="Sort products"><option value="default">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div></div>
+  <div class="catalog-meta"><span id="resultCount"></span><button id="clearWishlist" class="plain" hidden>Show all frocks</button></div>
+  <div id="products" class="products"></div>
+ </section>
+ <section class="about reveal" id="about"><div class="wrap about-inner"><div><div class="eyebrow"><span></span> CRAFT BY MEESHA</div><h2>Designed for<br><em>your moments.</em></h2><p>From easy everyday frocks to graceful dresses for special occasions, find a style that makes each moment feel your own.</p><p class="sinhala" lang="si">ඔයාගේ සෑම විශේෂ මොහොතකටම ලස්සන විලාසිතා.</p><a class="btn primary" href="#shop">Discover the collection →</a></div><div class="about-perks"><article><span class="perk-symbol">✦</span><div><h3>Islandwide delivery</h3><p lang="si">ලංකාව පුරා ඔබේ නිවසටම.</p></div></article><article><span class="perk-symbol">◈</span><div><h3>Cash on delivery</h3><p lang="si">භාණ්ඩ ලැබුණු පසු මුදල් ගෙවන්න.</p></div></article><article><span class="perk-symbol">↔</span><div><h3>Size & exchange enquiries</h3><p lang="si">Size සහ exchange විස්තර අපෙන් අහන්න.</p></div></article></div></div></section>
+ <section class="section wrap contact reveal" id="contact"><h2>Let's connect.</h2><p>Orders, size enquiries and delivery details · <span lang="si">අපිව සම්බන්ධ කරගන්න.</span></p><div id="socialLinks" class="actions"></div></section>
+</main>
+<footer><a href="#home" class="footer-brand">CRAFT BY MEESHA</a><p>© 2027 Craft By Meesha · Sri Lanka</p><a href="#home" class="back-top">Back to top ↑</a></footer>
+<dialog id="productDialog" class="product-dialog"><div class="product-dialog-inner"><div class="viewer" id="viewer"><button class="close-btn viewer-close" data-close aria-label="Close product preview">×</button><div id="viewStage" class="view-stage" tabindex="0" aria-label="Drag or use arrow keys to rotate the 3D-style view"><div class="view-ring"></div><div class="view-float"><img id="viewImage" alt="Frock preview" draggable="false"></div></div><div class="view-tools"><button class="view-chip" id="frontView">Front</button><button class="view-chip" id="backView">Back</button></div><p id="viewHint" class="view-hint"></p></div><div class="product-detail"><div class="micro">CRAFT BY MEESHA</div><h2 id="detailName"></h2><p id="detailPrice" class="price"></p><p id="detailDescription"></p><div class="size-label">Select size <span lang="si">/ Size එක තෝරන්න</span></div><div class="size-row" id="sizes"></div><button class="btn primary full" id="addBag">Add to bag <span>＋</span></button><button class="btn secondary full" id="detailTry">Try this frock</button><button class="plain full" id="detailWish">♡ Save to wishlist</button><p class="helper">Delivery fees, timing and availability are confirmed by the store.</p></div></div></dialog>
+<dialog id="bagDialog" class="bag-dialog"><div class="drawer-head"><h2>Your bag</h2><button class="close-btn" data-close aria-label="Close shopping bag">×</button></div><div id="bagItems"></div><div class="drawer-total"><span>Subtotal</span><strong id="bagTotal">LKR 0</strong></div><p class="helper">Delivery fee confirmed separately.</p><button class="btn primary full" id="checkoutButton">Continue to checkout →</button><button class="btn secondary full" data-close>Continue shopping</button></dialog>
+<dialog id="checkoutDialog" class="checkout-dialog"><div class="drawer-head"><h2>Cash on delivery</h2><button class="close-btn" data-close aria-label="Close checkout">×</button></div><p>Review your order and contact the store via WhatsApp. No payment is collected on this website.</p><div id="checkoutSummary" class="checkout-summary"></div><form id="checkoutForm"><label>Full name<input name="name" required autocomplete="name"></label><label>Phone number<input name="phone" type="tel" required autocomplete="tel"></label><label>Delivery address<textarea name="address" rows="3" required autocomplete="street-address"></textarea></label><label>District<input name="district" required></label><label>Order note<textarea name="note" rows="2"></textarea></label><label class="consent"><input type="checkbox" required>I agree to open WhatsApp with these order details and send the message myself.</label><button class="btn primary full" type="submit">Open WhatsApp order ↗</button></form><p class="helper">Your order is not submitted until you press Send in WhatsApp.</p></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body></html>
