@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f4fc"><meta name="description" content="Craft By Meesha — discover the 2027 frock collection. Shop in LKR and explore interactive garment previews.">
 <title>Craft By Meesha | New Collection 2027</title>
-<link rel="stylesheet" href="styles.css"><script src="products.js" defer></script><script src="app.js" defer></script>
+<link rel="stylesheet" href="styles.css?v=autofit1"><script src="products.js" defer></script><script src="app.js?v=autofit1" defer></script>
 </head>
 <body>
 <div class="announcement">Islandwide delivery <span>✦</span> Cash on delivery <span>✦</span> Sri Lanka</div>
@@ -34,35 +34,38 @@
  <div class="benefit-strip"><span>✦ &nbsp; ISLANDWIDE DELIVERY</span><span>✦ &nbsp; CASH ON DELIVERY</span><span>✦ &nbsp; YOUR EVERYDAY ELEGANCE</span></div>
  <section class="section wrap reveal" id="tryon">
   <div class="section-heading"><div><div class="eyebrow"><span></span> THE STYLE STUDIO</div><h2>Virtual Try-On</h2></div><p lang="si" class="sinhala">ඔයාගේ photo එකක් තෝරලා, කැමති frock එකක style preview එක බලන්න.</p></div>
-  <div class="try-layout">
+  <div class="try-layout smart-studio">
+   <div class="glass try-controls">
+    <div class="panel-header"><h3>Frock එකක් තෝරන්න</h3><span class="micro mobile-swipe">SWIPE ↔</span></div>
+    <div id="tryOptions" class="try-options" aria-label="Choose a frock"></div>
+    <div class="chosen-style"><div><strong id="chosenTryName"></strong><p class="price" id="chosenTryPrice"></p></div><button class="btn secondary compact" id="tryDetails">View frock ↗</button></div>
+   </div>
    <div class="glass preview-panel">
-    <div class="panel-header"><h3>Photo preview</h3><span class="micro">PRIVATE · ON DEVICE</span></div>
+    <div class="panel-header"><h3>Auto Fit Preview</h3><span class="micro">PRIVATE · ON DEVICE</span></div>
     <div class="photo-stage" id="photoStage">
-     <div id="emptyPreview" class="empty-preview"><span class="upload-symbol">↥</span><strong lang="si">Photo එක තෝරන්න</strong><p lang="si">ඔයා කැමති photo එකක් භාවිතා කරන්න, නැත්නම් පහළ තියෙන frock එක තනිව බලන්න.</p><label for="userPhoto" class="btn primary">Upload photo</label></div>
-     <img id="photoImage" alt="Your private style preview" hidden>
-     <div id="garmentOverlay" class="garment-overlay" hidden></div>
+     <div id="emptyPreview" class="empty-preview"><span class="upload-symbol">↥</span><strong lang="si">Photo එක තෝරන්න</strong><p lang="si">ඉදිරිපසින් ගත්, තනිව ඉන්න photo එකක් තෝරන්න. Frock එක auto position වෙනවා.</p><label for="userPhoto" class="btn primary">Upload photo</label></div>
+     <img id="photoImage" alt="Your private style preview" hidden draggable="false">
+     <div id="garmentOverlay" class="garment-overlay" aria-hidden="true" hidden></div>
      <img id="demoDress" class="demo-dress" alt="Selected garment style" draggable="false">
-     <span class="photo-corner">STYLE PREVIEW</span>
+     <span id="fitBadge" class="photo-corner">STYLE PREVIEW</span>
+     <div id="fitLoading" class="fit-loading" hidden><span class="fit-spinner"></span><span>Auto fitting…</span></div>
+     <i id="markDot" class="mark-dot" hidden></i>
     </div>
     <input id="userPhoto" type="file" accept="image/*" class="sr-only">
-    <div class="preview-actions"><button class="btn secondary compact" id="changePhoto">Change photo</button><button class="plain" id="clearPhoto">Remove photo</button></div>
-    <p class="helper sinhala" lang="si">Photo එක browser එකෙන් පිටතට යවන්නේ නැහැ. මෙය style preview එකක් විතරයි; නියම fitting එකක් නොවේ.</p>
-   </div>
-   <div class="glass try-controls">
-    <div class="panel-header"><h3><span class="step-dot">1</span> Frock එකක් තෝරන්න</h3></div>
-    <div id="tryOptions" class="try-options"></div>
-    <div class="divider"></div>
-    <div class="panel-header"><h3><span class="step-dot">2</span> Frock එක adjust කරන්න</h3></div>
-    <div class="sliders">
-     <label>Size <output id="scaleValue">100%</output><input id="scale" type="range" min="40" max="180" value="100"></label>
-     <label>Width <output id="widthValue">100%</output><input id="width" type="range" min="50" max="150" value="100"></label>
-     <label>Length <output id="lengthValue">100%</output><input id="length" type="range" min="50" max="150" value="100"></label>
-     <label>Tilt <output id="tiltValue">0°</output><input id="tilt" type="range" min="-40" max="40" value="0"></label>
-    </div>
-    <p class="helper sinhala" lang="si">Photo එකක් තෝරාගත් පසු frock එක drag කරලා තැන වෙනස් කරන්න. මේ controls වලින් වෙනස් වෙන්නේ frock layer එක විතරයි.</p>
-    <div class="actions"><button class="btn secondary compact" id="markPosition">Position mark කරන්න</button><button class="plain" id="resetPreview">Reset</button></div>
-    <p id="tryStatus" class="helper" role="status"></p>
-    <button class="btn primary full" id="tryDetails">View this frock <span>↗</span></button>
+    <div id="photoActions" class="preview-actions smart-actions" hidden><button class="btn primary compact" id="autoFit">✦ Auto fit</button><button class="btn secondary compact" id="changePhoto">Change photo</button><button class="plain" id="clearPhoto">Remove</button></div>
+    <p id="tryStatus" class="helper fit-status" role="status" aria-live="polite"></p>
+    <details class="fit-adjust" id="fitAdjust" hidden>
+     <summary>Fine tune / අවශ්‍ය නම් adjust කරන්න</summary>
+     <div class="sliders">
+      <label>Size <output id="scaleValue">100%</output><input id="scale" type="range" min="40" max="180" value="100"></label>
+      <label>Width <output id="widthValue">100%</output><input id="width" type="range" min="50" max="150" value="100"></label>
+      <label>Length <output id="lengthValue">100%</output><input id="length" type="range" min="50" max="150" value="100"></label>
+      <label>Tilt <output id="tiltValue">0°</output><input id="tilt" type="range" min="-40" max="40" value="0"></label>
+     </div>
+     <div class="actions"><button class="btn secondary compact" id="markPosition">Mark shoulders (2 taps)</button><button class="plain" id="resetPreview">Reset</button></div>
+     <p class="helper sinhala" lang="si">Frock එක drag කරලා තැන වෙනස් කරන්න. Photo එක වෙනස් වෙන්නේ නැහැ.</p>
+    </details>
+    <p class="helper sinhala privacy-note" lang="si">Photo එක device එකේම තියෙනවා. Auto fitting software එක පළමු වරට internet එකෙන් load වෙනවා. මෙය 2D style preview එකක් පමණයි; නියම fitting එකක් නොවේ.</p>
    </div>
   </div>
  </section>

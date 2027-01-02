@@ -48,3 +48,49 @@ dialog{padding:0;color:var(--ink);background:#fcf9ff;border:1px solid #fff;box-s
 @media(max-width:760px){.hero-float{inset:3% 4% 17%}.try-options{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.try-option{padding:5px 2px;font-size:9px}.try-option img{height:70px}}
 @media(max-width:390px){.try-options{grid-template-columns:repeat(3,minmax(0,1fr))}.try-option img{height:85px}}
 @media(prefers-reduced-motion:reduce){.hero-rotator.dual-turn,.hero-rotator.single-turn,.catalog-rotator.dual-turn,.catalog-rotator.single-turn,.catalog-float,.view-float{animation:none!important;transform:none}}
+
+/* Smart Try-On: garment selector above preview on phones; optional fine controls adjacent. */
+.smart-studio{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);grid-template-areas:"preview choices";align-items:start}
+.smart-studio .preview-panel{grid-area:preview}
+.smart-studio .try-controls{grid-area:choices}
+.smart-studio .chosen-style{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:16px;margin-top:16px;border-top:1px solid var(--line)}
+.smart-studio .chosen-style strong{font:23px var(--serif);display:block}
+.smart-studio .chosen-style .price{font-size:13px;margin-top:4px}
+.smart-studio .photo-stage.has-photo{height:clamp(320px,54vh,560px);min-height:0;max-height:none;display:block;touch-action:pan-y}
+.smart-studio .photo-stage.has-photo #photoImage{width:100%;height:100%;max-height:none;object-fit:contain;object-position:center;pointer-events:none}
+.smart-studio .garment-overlay{background-size:100% 100%;mask-size:100% 100%;filter:drop-shadow(0 2px 3px #0002)}
+.smart-studio .smart-actions{gap:8px;flex-wrap:wrap;margin-top:10px}
+.smart-studio .smart-actions .plain{margin-left:auto}
+.smart-studio .fit-status{font-size:12px;min-height:0;margin:10px 0;color:#674582;line-height:1.5}
+.smart-studio .fit-status:empty{display:none}
+.fit-adjust{border:1px solid #e3d5ec;border-radius:12px;background:#fbf7ff;padding:11px 13px;margin-top:10px}
+.fit-adjust summary{font-size:12px;font-weight:700;color:#6b4089;cursor:pointer}
+.fit-adjust .sliders{margin-top:13px;gap:11px}
+.fit-adjust .actions{margin-top:12px}
+.smart-studio .privacy-note{font-size:11px;margin-top:10px}
+.fit-loading{position:absolute;z-index:4;left:50%;top:14px;transform:translateX(-50%);background:#fffc;border:1px solid white;box-shadow:0 5px 18px #5838772c;border-radius:100px;padding:9px 13px;display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:12px;color:#633e86;font-weight:700;pointer-events:none}
+.fit-spinner{height:15px;width:15px;border:2px solid #e4d0f4;border-top-color:#7949a6;border-radius:50%;animation:fitSpin .7s linear infinite}
+@keyframes fitSpin{to{transform:rotate(360deg)}}
+.mark-dot{position:absolute;z-index:5;width:14px;height:14px;border:3px solid #fff;background:#8b51ca;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 0 1px #553270}
+.mobile-swipe{display:none}
+.smart-studio [hidden]{display:none!important}
+@media(max-width:760px){
+ .smart-studio{grid-template-columns:minmax(0,1fr);grid-template-areas:"choices" "preview";gap:10px}
+ .smart-studio .glass{padding:12px}
+ .smart-studio .panel-header{margin-bottom:10px}
+ .smart-studio .try-options{display:flex;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;gap:7px;scroll-snap-type:x proximity;padding:2px 2px 8px;grid-template-columns:none}
+ .smart-studio .try-option{flex:0 0 76px;min-height:96px;padding:5px 3px;font-size:10px;scroll-snap-align:start;border-width:2px}
+ .smart-studio .try-option img{height:63px;margin-bottom:3px}
+ .smart-studio .chosen-style{padding-top:8px;margin-top:3px}
+ .smart-studio .chosen-style strong{font-size:18px}
+ .smart-studio .chosen-style .price{font-size:11px}
+ .smart-studio .chosen-style .btn{min-height:34px;padding:6px 9px;font-size:11px;white-space:nowrap}
+ .mobile-swipe{display:inline;font-size:9px}
+ .smart-studio .photo-stage{height:260px}
+ .smart-studio .photo-stage.has-photo{height:clamp(240px,42dvh,390px)}
+ .smart-studio .smart-actions .btn{min-height:36px;font-size:11px;padding:7px 10px}
+ .smart-studio .fit-adjust{margin-top:7px}
+ .smart-studio .fit-status{font-size:11px;margin:8px 0}
+ .smart-studio .privacy-note{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.fit-spinner{animation:none}}

@@ -117,35 +117,169 @@ $('bagItems').addEventListener('click',e=>{const b=e.target.closest('[data-chang
 $('bagButton').addEventListener('click',()=>openDialog(bagDialog));
 $('checkoutButton').addEventListener('click',()=>{if(!bag.length)return;$('checkoutSummary').innerHTML=bag.map(x=>'<p>'+esc(byId(x.id).name)+' · '+esc(x.size)+' × '+x.qty+' — '+money(byId(x.id).price*x.qty)+'</p>').join('')+'<strong>Subtotal: '+money(total())+'</strong>';closeDialog(bagDialog);openDialog(checkoutDialog);});
 $('checkoutForm').addEventListener('submit',e=>{e.preventDefault();if(!bag.length){closeDialog(checkoutDialog);return;}const f=new FormData(e.target);const rows=bag.map(x=>byId(x.id).name+' | Size '+x.size+' | Qty '+x.qty+' | '+money(byId(x.id).price*x.qty));const msg=['NEW COD ORDER — CRAFT BY MEESHA','',...rows,'','Subtotal: '+money(total()),'Delivery fee: please confirm','Payment: Cash on Delivery','','Name: '+f.get('name'),'Phone: '+f.get('phone'),'Address: '+f.get('address'),'District: '+f.get('district'),'Note: '+(f.get('note')||'None')].join('\n');whatsapp(msg);closeDialog(checkoutDialog);e.target.reset();toast('Review and press Send in WhatsApp. Your bag is kept until you remove the items.');});
-// Local-only garment overlay. No network, facial/body processing or image service.
+// On-device pose alignment for the garment layer only. No photo is sent to a server.
+// Fixed MediaPipe release is downloaded when first used. No keys/accounts/backend.
 const tryProducts=products.filter(p=>p.mask||p.tryOn);
-let tryId=tryProducts.find(p=>p.id===store.featuredId)?.id||tryProducts[0]?.id, photoURL='', placement={x:50,y:45}, markMode=false, overlayDrag=null;
-const photoStage=$('photoStage'), overlay=$('garmentOverlay');
-function setTry(id){const p=byId(id);if(!p||!(p.mask||p.tryOn))return;tryId=id;$('demoDress').src=p.image;$('demoDress').alt=p.name;overlay.style.backgroundImage='url("'+p.image+'")';overlay.style.maskImage=p.mask?'url("'+p.mask+'")':'none';$('tryOptions').innerHTML=tryProducts.map(x=>'<button class="try-option '+(x.id===tryId?'active':'')+'" data-try="'+esc(x.id)+'" aria-pressed="'+(x.id===tryId)+'"><img src="'+esc(x.image)+'" alt="">'+esc(x.name)+'</button>').join('');updateOverlay();}
+const photoStage=$('photoStage'),overlay=$('garmentOverlay'),photoImage=$('photoImage');
+let tryId=tryProducts.find(p=>p.id===store.featuredId)?.id||tryProducts[0]?.id;
+let photoURL='',photoSize=null,pose=null,manualShoulders=null,photoGeneration=0,fitGeneration=0;
+let offset={x:0,y:0},markMode=0,markFirst=null,overlayDrag=null,modelPromise=null;
+const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
+const profiles={
+ 'blue-milkmaid':{span:.29,y:.075,waist:.30,ratio:980/760},
+ 'olive-princess':{span:.37,y:.055,waist:.30,ratio:980/760},
+ 'long-sleeve':{span:.28,y:.06,waist:.30,ratio:980/760},
+ 'stripe-summer':{span:.38,y:.06,waist:.37,ratio:980/760},
+ 'scarlet-grace':{span:.40,y:.065,waist:.37,ratio:980/760},
+ 'blush-princess':{span:.48,y:.075,waist:.27,ratio:980/760},
+ 'layered-mini':{span:.36,y:.11,waist:null,ratio:980/760},
+ 'mermaid':{span:.36,y:.06,waist:.33,ratio:980/760},
+ 'midi-pink':{span:.29,y:.06,waist:.36,ratio:980/760},
+ 'royal-ruby':{span:.43,y:.065,waist:.31,ratio:1439/1093}
+};
+function status(message,badge){$('tryStatus').textContent=message;if(badge)$('fitBadge').textContent=badge;}
+function imageFrame(){
+ const w=photoStage.clientWidth,h=photoStage.clientHeight;
+ if(!photoSize||!w||!h)return {x:0,y:0,w,h};
+ const factor=Math.min(w/photoSize.w,h/photoSize.h), iw=photoSize.w*factor,ih=photoSize.h*factor;
+ return {x:(w-iw)/2,y:(h-ih)/2,w:iw,h:ih};
+}
+function pointInFrame(pt,fr){return{x:fr.x+pt.x*fr.w,y:fr.y+pt.y*fr.h};}
+function fitGeometry(fr,p){
+ const g=profiles[p.id]||{span:.35,y:.07,waist:.32,ratio:1.29};
+ // The fallback is labelled as approximate. For real pose results these are image positions, not sizing advice.
+ let cx=fr.x+fr.w*.5,cy=fr.y+fr.h*.225;
+ let shoulder=Math.min(fr.w*.37,fr.h*.18),rotation=0,hipDistance=0;
+ const points=manualShoulders||pose?.shoulders;
+ if(points){
+  const [a,b]=points.map(q=>pointInFrame(q,fr)).sort((l,r)=>l.x-r.x);
+  cx=(a.x+b.x)/2;cy=(a.y+b.y)/2;
+  shoulder=Math.hypot(b.x-a.x,b.y-a.y);
+  rotation=clamp(Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI,-35,35);
+  if(!manualShoulders&&pose?.hips){
+   const [h1,h2]=pose.hips.map(q=>pointInFrame(q,fr));
+   hipDistance=Math.hypot((h1.x+h2.x)/2-cx,(h1.y+h2.y)/2-cy);
+  }
+ }
+ const w=clamp(shoulder/g.span,fr.w*.10,fr.w*1.7);
+ let h=w*g.ratio;
+ if(hipDistance&&g.waist)h=clamp(hipDistance*.72/(g.waist-g.y),h*.78,h*1.20);
+ return {cx,cy,w,h,rotation,anchor:g.y};
+}
 function updateOverlay(){
  const s=Number($('scale').value)/100,w=Number($('width').value)/100,l=Number($('length').value)/100,t=Number($('tilt').value);
  $('scaleValue').textContent=Math.round(s*100)+'%';$('widthValue').textContent=Math.round(w*100)+'%';$('lengthValue').textContent=Math.round(l*100)+'%';$('tiltValue').textContent=t+'°';
- overlay.style.left=placement.x+'%';overlay.style.top=placement.y+'%';overlay.style.transform='translate(-50%,-50%) rotate('+t+'deg) scale('+s*w+','+s*l+')';
  $('demoDress').style.setProperty('--try-transform','rotate('+t+'deg) scale('+s*w+','+s*l+')');
+ if(!photoURL||!byId(tryId))return;
+ const fr=imageFrame(),g=fitGeometry(fr,byId(tryId));if(!fr.w||!fr.h)return;
+ overlay.style.left=(g.cx+offset.x*fr.w)+'px';overlay.style.top=(g.cy+offset.y*fr.h)+'px';
+ overlay.style.width=g.w+'px';overlay.style.height=g.h+'px';
+ overlay.style.transformOrigin='50% '+(g.anchor*100)+'%';
+ overlay.style.transform='translate(-50%, -'+(g.anchor*100)+'%) rotate('+(g.rotation+t)+'deg) scale('+(s*w)+','+(s*l)+')';
+}
+function resetFineTune(){
+ offset={x:0,y:0};['scale','width','length'].forEach(id=>$(id).value=100);$('tilt').value=0;updateOverlay();
+}
+function cancelMark(){markMode=0;markFirst=null;$('markDot').hidden=true;photoStage.style.cursor='';photoStage.classList.remove('marking');}
+function setTry(id){
+ const p=byId(id);if(!p||!(p.mask||p.tryOn))return;tryId=id;
+ $('demoDress').src=p.image;$('demoDress').alt=p.name;overlay.style.backgroundImage='url("'+p.image+'")';overlay.style.maskImage=p.mask?'url("'+p.mask+'")':'none';
+ $('chosenTryName').textContent=p.name;$('chosenTryPrice').textContent=money(p.price);
+ if(!$('tryOptions').children.length)$('tryOptions').innerHTML=tryProducts.map(x=>'<button class="try-option" data-try="'+esc(x.id)+'"><img src="'+esc(x.image)+'" alt="">'+esc(x.name)+'</button>').join('');
+ $('tryOptions').querySelectorAll('[data-try]').forEach(b=>{const selected=b.dataset.try===id;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));if(selected&&$('tryOptions').scrollWidth>$('tryOptions').clientWidth){const list=$('tryOptions');list.scrollLeft+=b.getBoundingClientRect().left-list.getBoundingClientRect().left-(list.clientWidth-b.clientWidth)/2;}});
+ resetFineTune();
+}
+function loadPoseModel(){
+ if(!modelPromise){
+  modelPromise=(async()=>{
+   const root='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
+   const {FilesetResolver,PoseLandmarker}=await import(root+'/+esm');
+   const files=await FilesetResolver.forVisionTasks(root+'/wasm');
+   return PoseLandmarker.createFromOptions(files,{
+    baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},
+    runningMode:'IMAGE',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,outputSegmentationMasks:false
+   });
+  })().catch(error=>{modelPromise=null;throw error;});
+ }
+ return modelPromise;
+}
+function timeout(p,ms){return new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Model load timed out')),ms);p.then(x=>{clearTimeout(timer);resolve(x);},e=>{clearTimeout(timer);reject(e);});});}
+function usable(p){return p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1&&(p.visibility??1)>=.5&&(p.presence??1)>=.5;}
+function readPose(result){
+ const v=result?.landmarks?.[0];if(!v||!usable(v[11])||!usable(v[12]))return null;
+ const dx=(v[11].x-v[12].x)*photoSize.w,dy=(v[11].y-v[12].y)*photoSize.h;
+ if(Math.hypot(dx,dy)<photoSize.h*.04||Math.abs(dx)<Math.abs(dy)*.9)return null;
+ const copy=p=>({x:p.x,y:p.y});
+ const hips=usable(v[23])&&usable(v[24])&&((v[23].y+v[24].y)/2>(v[11].y+v[12].y)/2+.045)?[copy(v[23]),copy(v[24])]:null;
+ return {shoulders:[copy(v[11]),copy(v[12])],hips};
+}
+function fallbackStatus(){status('Auto Fit එකට photo එකේ position හඳුනාගන්න බැරි වුණා. Approximate preview එකක් පෙන්වනවා. අවශ්‍ය නම් Fine tune එකෙන් shoulders දෙක mark කරන්න.','APPROXIMATE PREVIEW');}
+async function autoFit(){
+ if(!photoURL)return;const generation=++fitGeneration,source=photoURL;
+ cancelMark();manualShoulders=null;pose=null;resetFineTune();$('fitAdjust').open=false;
+ const current=()=>generation===fitGeneration&&source===photoURL;
+ $('fitLoading').hidden=false;$('autoFit').disabled=true;
+ status('Auto Fit සකස් වෙනවා… පළමු වරට ටිකක් වෙලා යන්න පුළුවන්.','AUTO FITTING');
+ try{
+  const model=await timeout(loadPoseModel(),30000);if(!current())return;
+  const photo=new Image();photo.src=source;await photo.decode();if(!current())return;
+  // Downsample only in memory; the input remains on the customer device.
+  const shrink=Math.min(1,1024/Math.max(photo.naturalWidth,photo.naturalHeight));
+  const input=document.createElement('canvas');input.width=Math.max(1,Math.round(photo.naturalWidth*shrink));input.height=Math.max(1,Math.round(photo.naturalHeight*shrink));
+  input.getContext('2d').drawImage(photo,0,0,input.width,input.height);
+  const result=model.detect(input);if(!current())return;
+  pose=readPose(result);input.width=input.height=1;
+  if(pose){resetFineTune();status('Frock එක auto position කළා. තව frock එකක් තෝරලා බලන්න.','AUTO FIT PREVIEW');}
+  else fallbackStatus();
+ }catch(error){if(current())fallbackStatus();}
+ finally{if(current()){$('fitLoading').hidden=true;$('autoFit').disabled=false;}}
 }
 $('tryOptions').addEventListener('click',e=>{const b=e.target.closest('[data-try]');if(b)setTry(b.dataset.try);});
 ['scale','width','length','tilt'].forEach(id=>$(id).addEventListener('input',updateOverlay));
-function resetPlacement(){placement={x:50,y:45};['scale','width','length'].forEach(id=>$(id).value=100);$('tilt').value=0;markMode=false;photoStage.style.cursor='';updateOverlay();$('tryStatus').textContent='Preview position reset.';}
-$('resetPreview').addEventListener('click',resetPlacement);
+$('autoFit').addEventListener('click',autoFit);
+$('resetPreview').addEventListener('click',()=>{cancelMark();resetFineTune();});
 $('changePhoto').addEventListener('click',()=>$('userPhoto').click());
 $('userPhoto').addEventListener('change',e=>{
- const f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){toast('Choose an image file.');return;}if(f.size>20*1024*1024){toast('Please choose a photo smaller than 20 MB.');return;}
- const url=URL.createObjectURL(f);const pre=new Image();pre.onload=()=>{if(photoURL)URL.revokeObjectURL(photoURL);photoURL=url;$('photoImage').src=url;$('photoImage').hidden=false;$('emptyPreview').hidden=true;$('demoDress').hidden=true;overlay.hidden=false;photoStage.classList.add('has-photo');resetPlacement();$('tryStatus').textContent='Photo stays on your device. Drag the frock to position it.';};pre.onerror=()=>{URL.revokeObjectURL(url);toast('This image could not be opened. Try JPG or PNG.');};pre.src=url;e.target.value='';
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(!f.type.startsWith('image/')){toast('Choose an image file.');return;}
+ if(f.size>20*1024*1024){toast('Please choose a photo smaller than 20 MB.');return;}
+ const generation=++photoGeneration,url=URL.createObjectURL(f),pre=new Image();
+ pre.onload=()=>{
+  if(generation!==photoGeneration){URL.revokeObjectURL(url);return;}
+  ++fitGeneration;if(photoURL)URL.revokeObjectURL(photoURL);photoURL=url;photoSize={w:pre.naturalWidth,h:pre.naturalHeight};photoImage.src=url;photoImage.hidden=false;
+  $('emptyPreview').hidden=true;$('demoDress').hidden=true;overlay.hidden=false;photoStage.classList.add('has-photo');$('photoActions').hidden=false;$('fitAdjust').hidden=false;
+  autoFit();
+ };
+ pre.onerror=()=>{URL.revokeObjectURL(url);if(generation===photoGeneration)toast('This image could not be opened. Try JPG or PNG.');};pre.src=url;
 });
-$('clearPhoto').addEventListener('click',()=>{if(photoURL)URL.revokeObjectURL(photoURL);photoURL='';$('photoImage').removeAttribute('src');$('photoImage').hidden=true;overlay.hidden=true;$('demoDress').hidden=false;$('emptyPreview').hidden=false;photoStage.classList.remove('has-photo');resetPlacement();$('tryStatus').textContent='Photo removed.';});
-$('markPosition').addEventListener('click',()=>{if(!photoURL){$('tryStatus').textContent='Upload a photo first to mark a position.';return;}markMode=true;photoStage.style.cursor='crosshair';$('tryStatus').textContent='Tap the photo where you want the frock centred.';});
-function positionFromEvent(e){const r=photoStage.getBoundingClientRect();placement={x:Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100)),y:Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100))};updateOverlay();}
-photoStage.addEventListener('click',e=>{if(markMode&&photoURL){positionFromEvent(e);markMode=false;photoStage.style.cursor='';$('tryStatus').textContent='Position updated.';}});
-overlay.addEventListener('pointerdown',e=>{if(!photoURL||markMode)return;e.preventDefault();overlayDrag=e.pointerId;overlay.setPointerCapture(e.pointerId);positionFromEvent(e);});
-overlay.addEventListener('pointermove',e=>{if(overlayDrag===e.pointerId)positionFromEvent(e);});
+$('clearPhoto').addEventListener('click',()=>{
+ ++photoGeneration;++fitGeneration;if(photoURL)URL.revokeObjectURL(photoURL);
+ photoURL='';photoSize=null;pose=null;manualShoulders=null;cancelMark();photoImage.removeAttribute('src');photoImage.hidden=true;overlay.hidden=true;
+ $('demoDress').hidden=false;$('emptyPreview').hidden=false;photoStage.classList.remove('has-photo');
+ $('photoActions').hidden=true;$('fitAdjust').hidden=true;$('fitAdjust').open=false;$('fitLoading').hidden=true;$('autoFit').disabled=false;
+ resetFineTune();status('','STYLE PREVIEW');
+});
+$('markPosition').addEventListener('click',()=>{
+ if(!photoURL)return;++fitGeneration;$('fitLoading').hidden=true;$('autoFit').disabled=false;markMode=1;markFirst=null;$('markDot').hidden=true;photoStage.style.cursor='crosshair';
+ status('Photo එකේ එක් උරහිසක් tap කරන්න. ඊළඟට අනෙක් උරහිස tap කරන්න.','MARK SHOULDERS');
+});
+function pointFromEvent(e){const r=photoStage.getBoundingClientRect(),fr=imageFrame();return{x:clamp((e.clientX-r.left-photoStage.clientLeft-fr.x)/fr.w,0,1),y:clamp((e.clientY-r.top-photoStage.clientTop-fr.y)/fr.h,0,1)};}
+photoStage.addEventListener('click',e=>{
+ if(!photoURL||!markMode)return;
+ const pt=pointFromEvent(e);
+ if(markMode===1){markFirst=pt;markMode=2;const m=pointInFrame(pt,imageFrame());$('markDot').style.left=m.x+'px';$('markDot').style.top=m.y+'px';$('markDot').hidden=false;status('අනෙක් උරහිස tap කරන්න.');}
+ else{if(Math.hypot(pt.x-markFirst.x,pt.y-markFirst.y)<.035){status('අනෙක් උරහිස tap කරන්න.');return;}manualShoulders=[markFirst,pt];cancelMark();resetFineTune();status('Frock position එක සකස් කළා.','MANUAL PREVIEW');}
+});
+overlay.addEventListener('pointerdown',e=>{
+ if(!photoURL||markMode||e.button!==0)return;e.preventDefault();
+ ++fitGeneration;$('fitLoading').hidden=true;$('autoFit').disabled=false;
+ overlayDrag={id:e.pointerId,x:e.clientX,y:e.clientY,ox:offset.x,oy:offset.y};overlay.setPointerCapture(e.pointerId);
+});
+overlay.addEventListener('pointermove',e=>{if(overlayDrag?.id!==e.pointerId)return;const fr=imageFrame();offset={x:overlayDrag.ox+(e.clientX-overlayDrag.x)/fr.w,y:overlayDrag.oy+(e.clientY-overlayDrag.y)/fr.h};updateOverlay();status('Frock එක move කළා.','MANUAL PREVIEW');});
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>overlay.addEventListener(ev,()=>{overlayDrag=null;}));
+if('ResizeObserver' in window)new ResizeObserver(updateOverlay).observe(photoStage);else window.addEventListener('resize',updateOverlay);
 $('tryDetails').addEventListener('click',()=>tryId&&openProduct(tryId));
-if(!tryProducts.length){$('tryOptions').textContent='Garment masks are needed for photo preview.';$('userPhoto').disabled=true;$('tryDetails').disabled=true;}
+if(!tryProducts.length){$('tryOptions').textContent='No preview styles yet.';$('userPhoto').disabled=true;$('tryDetails').disabled=true;}
 $('socialLinks').innerHTML=[['WhatsApp','https://wa.me/'+String(store.whatsapp).replace(/\D/g,''),'primary'],['Instagram',store.instagram,'secondary'],['Facebook',store.facebook,'secondary'],['TikTok',store.tiktok,'secondary']].filter(x=>x[1]).map(([label,url,cls])=>'<a class="btn '+cls+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>').join('');
 if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
  const observer=new IntersectionObserver(entries=>entries.forEach(x=>{if(x.isIntersecting){x.target.classList.remove('pending');x.target.classList.add('visible');observer.unobserve(x.target);}}),{threshold:.04});document.querySelectorAll('.reveal').forEach(el=>{el.classList.add('pending');observer.observe(el);});
