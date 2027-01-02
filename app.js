@@ -26,21 +26,20 @@ const menu=$('menuButton'), nav=$('nav');
 menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));});
 nav.addEventListener('click',e=>{if(e.target.closest('a')){nav.classList.remove('open');menu.setAttribute('aria-expanded','false');}});
 function whatsapp(text){const number=String(store.whatsapp).replace(/\D/g,'');if(!number){toast('Store WhatsApp is not configured.');return;}window.open('https://wa.me/'+number+'?text='+encodeURIComponent(text),'_blank','noopener,noreferrer');}
-const heroItems=[byId(store.featuredId),...products.filter(p=>p.back&&p.id!==store.featuredId)].filter(Boolean);
+const heroItems=[byId(store.featuredId),...products.filter(p=>p.id!==store.featuredId)].filter(Boolean);
 if(!heroItems.length&&products.length)heroItems.push(products[0]);
 let heroIndex=0;
 function setHero(index){
  heroIndex=index; const p=heroItems[index];if(!p)return;
  const image=$('heroDress');image.src=p.image;image.alt=p.name;
- image.classList.toggle('garment-mask',!!p.mask);image.style.maskImage=p.mask?'url("'+p.mask+'")':'none';
+ image.classList.toggle('garment-mask',!!p.mask);image.style.maskImage=p.mask?'url("'+p.mask+'")':'none';const back=$('heroDressBack');back.hidden=!p.back;if(p.back)back.src=p.back;else back.removeAttribute('src');$('heroRotator').classList.toggle('dual-turn',!!p.back);$('heroRotator').classList.toggle('single-turn',!p.back);
  $('heroName').textContent=p.name;
  $('heroPages').innerHTML=heroItems.map((x,i)=>'<button class="'+(i===index?'active':'')+'" data-slide="'+i+'" aria-label="Show '+esc(x.name)+'" aria-pressed="'+(i===index)+'"></button>').join('');
 }
 $('heroPages').addEventListener('click',e=>{const button=e.target.closest('[data-slide]');if(button)setHero(Number(button.dataset.slide));});
 $('heroView').addEventListener('click',()=>heroItems[heroIndex]&&openProduct(heroItems[heroIndex].id,true));
 $('heroDetails').addEventListener('click',()=>heroItems[heroIndex]&&openProduct(heroItems[heroIndex].id));
-$('heroStage').addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=e.currentTarget.getBoundingClientRect();$('heroDress').style.transform='rotateY('+((e.clientX-r.left-r.width/2)/r.width*22)+'deg) rotateX('+(-(e.clientY-r.top-r.height/2)/r.height*12)+'deg)';});
-$('heroStage').addEventListener('pointerleave',()=>{$('heroDress').style.transform='';});
+
 for(let i=0;i<15;i++){const b=document.createElement('i');b.className='particle';b.textContent=i%3===0?'✦':'·';b.style.cssText='--x:'+((i*47+9)%94)+'%;--y:'+((i*31+5)%81)+'%;--s:'+(i%3===0?15:29)+'px;--duration:'+(4+i%5)+'s;--delay:-'+(i*.47)+'s';$('particles').append(b);}
 function setWishlist(id){if(wish.has(id)){wish.delete(id);toast('Removed from wishlist');}else{wish.add(id);toast('Saved to wishlist');}save('cbm-wish-v3',[...wish]);renderProducts();if(current)updateDetailWish();}
 function updateDetailWish(){const active=wish.has(current.id);$('detailWish').textContent=active?'♥ Remove from wishlist':'♡ Save to wishlist';$('detailWish').setAttribute('aria-pressed',String(active));}
@@ -52,7 +51,7 @@ function renderProducts(){
  $('wishlistButton').setAttribute('aria-pressed',String(onlyWish));
  $('clearWishlist').hidden=!onlyWish;
  $('resultCount').textContent=(onlyWish?'Wishlist · ':'')+list.length+' '+(list.length===1?'style':'styles');
- $('products').innerHTML=list.length?list.map((p,i)=>'<article class="product-card" style="animation-delay:'+Math.min(i,5)*.045+'s"><div class="product-img-wrap"><button class="product-media '+(p.back||p.cutout?'cutout':'')+'" data-open="'+esc(p.id)+'" aria-label="View '+esc(p.name)+'"><img src="'+esc(p.image)+'" alt="'+esc(p.name)+'" loading="lazy">'+(p.back?'<span class="media-note">FRONT / BACK</span>':p.cutout?'<span class="media-note">3D LOOK</span>':'')+'</button>'+(p.new?'<span class="new-tag">NEW</span>':'')+'<button class="wish-btn '+(wish.has(p.id)?'active':'')+'" aria-label="'+(wish.has(p.id)?'Remove from':'Add to')+' wishlist: '+esc(p.name)+'" aria-pressed="'+wish.has(p.id)+'" data-wish="'+esc(p.id)+'">'+(wish.has(p.id)?'♥':'♡')+'</button></div><div class="product-info"><h3>'+esc(p.name)+'</h3><p class="price">'+money(p.price)+'</p><button class="btn secondary" data-open="'+esc(p.id)+'">View 3D look <span>↗</span></button></div></article>').join(''):'<div class="no-results">'+(onlyWish?'No matching saved frocks.':'No frocks match your filters.')+'<br><button class="plain" id="resetFilters">Browse all frocks</button></div>';
+ $('products').innerHTML=list.length?list.map((p,i)=>'<article class="product-card" style="animation-delay:'+Math.min(i,5)*.045+'s"><div class="product-img-wrap"><button class="product-media '+(p.back||p.cutout?'cutout':'')+'" data-open="'+esc(p.id)+'" aria-label="View '+esc(p.name)+'"><span class="catalog-float"><span class="catalog-rotator '+(p.back?'dual-turn':'single-turn')+'" style="--turn-delay:-'+(i*1.23)+'s"><img class="turn-face front-face" src="'+esc(p.image)+'" alt="'+esc(p.name)+'" loading="lazy">'+(p.back?'<img class="turn-face back-face" src="'+esc(p.back)+'" alt="" aria-hidden="true" loading="lazy">':'')+'</span></span>'+(p.back?'<span class="media-note">FRONT / BACK</span>':p.cutout?'<span class="media-note">3D LOOK</span>':'')+'</button>'+(p.new?'<span class="new-tag">NEW</span>':'')+'<button class="wish-btn '+(wish.has(p.id)?'active':'')+'" aria-label="'+(wish.has(p.id)?'Remove from':'Add to')+' wishlist: '+esc(p.name)+'" aria-pressed="'+wish.has(p.id)+'" data-wish="'+esc(p.id)+'">'+(wish.has(p.id)?'♥':'♡')+'</button></div><div class="product-info"><h3>'+esc(p.name)+'</h3><p class="price">'+money(p.price)+'</p><button class="btn secondary" data-open="'+esc(p.id)+'">View 3D look <span>↗</span></button></div></article>').join(''):'<div class="no-results">'+(onlyWish?'No matching saved frocks.':'No frocks match your filters.')+'<br><button class="plain" id="resetFilters">Browse all frocks</button></div>';
 }
 function resetFilters(){filter='All';onlyWish=false;$('search').value='';$('sort').value='default';document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter==='All'));renderProducts();}
 $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));renderProducts();});
@@ -61,7 +60,7 @@ $('search').addEventListener('input',renderProducts);$('sort').addEventListener(
 $('wishlistButton').addEventListener('click',()=>{resetFilters();onlyWish=true;renderProducts();$('shop').scrollIntoView({behavior:'smooth'});});
 $('clearWishlist').addEventListener('click',resetFilters);
 // 3D-style viewer: uses actual supplied front/back photographs (not a 3D mesh).
-let angle=0, spinFrame=0, previousTime=0, drag=null, lastFace='';
+let angle=0, spinFrame=0, previousTime=0, drag=null, lastFace='', resumeTimer=0, spinPhase=0;
 function applyAngle(next){
  if(!current)return;
  angle=current.back?((next%360)+360)%360:Math.max(-27,Math.min(27,next));
@@ -73,31 +72,33 @@ function applyAngle(next){
  image.style.transform='perspective(950px) rotateY('+turned+'deg) scale('+(1-Math.abs(Math.sin(turned*Math.PI/180))*.055)+')';
  $('frontView').classList.toggle('active',!isBack);$('backView').classList.toggle('active',isBack);
 }
-function stopSpin(){if(spinFrame)cancelAnimationFrame(spinFrame);spinFrame=0;previousTime=0;$('spinToggle').setAttribute('aria-pressed','false');$('spinToggle').textContent='Auto spin';}
+function stopSpin(){if(spinFrame)cancelAnimationFrame(spinFrame);spinFrame=0;previousTime=0;clearTimeout(resumeTimer);resumeTimer=0;}
 function startSpin(){
- if(spinFrame||!current)return;
- $('spinToggle').setAttribute('aria-pressed','true');$('spinToggle').textContent='Pause spin';
- let t=0;function step(time){if(!productDialog.open){stopSpin();return;}const dt=previousTime?Math.min(45,time-previousTime):0;previousTime=time;t+=dt;applyAngle(current.back?angle+dt*.034:Math.sin(t/720)*24);spinFrame=requestAnimationFrame(step);}spinFrame=requestAnimationFrame(step);
+ if(spinFrame||!current||!productDialog.open||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ if(!current.back)spinPhase=Math.asin(Math.max(-1,Math.min(1,angle/24)))*780;
+ function step(time){if(!productDialog.open){stopSpin();return;}const dt=previousTime?Math.min(45,time-previousTime):0;previousTime=time;spinPhase+=dt;applyAngle(current.back?angle+dt*.026:Math.sin(spinPhase/780)*24);spinFrame=requestAnimationFrame(step);}
+ spinFrame=requestAnimationFrame(step);
 }
-function openProduct(id,auto=false){
- const p=byId(id);if(!p)return;stopSpin();current=p;chosenSize=sizes.includes('M')?'M':sizes[0];lastFace='';angle=0;
+function resumeSpin(delay=2300){clearTimeout(resumeTimer);resumeTimer=setTimeout(()=>{if(productDialog.open)startSpin();},delay);}
+function openProduct(id,auto=true){
+ const p=byId(id);if(!p)return;stopSpin();current=p;chosenSize=sizes.includes('M')?'M':sizes[0];lastFace='';angle=0;spinPhase=0;
  $('detailName').textContent=p.name;$('detailPrice').textContent=money(p.price);$('detailDescription').textContent=p.description??'';
  $('backView').hidden=!p.back;
- $('viewHint').textContent=p.back?'Drag karala harawanna · Front & back photo spin (3D style)':p.cutout?'Drag karala harawanna · Garment-only photo tilt (3D style)':'Drag karala harawanna · Single photo tilt preview';
+ $('viewHint').textContent=p.back?'ස්වයංක්‍රීය front / back rotation · Drag කරලා හරවන්න':p.cutout?'Floating photo tilt · Drag කරලා හරවන්න':'Drag karala harawanna · Single photo tilt preview';
  $('detailTry').hidden=!(p.mask||p.tryOn);
  $('addBag').innerHTML=Number.isFinite(p.price)?'Add to bag <span>＋</span>':'Ask price on WhatsApp <span>↗</span>';
- renderSizes();updateDetailWish();applyAngle(0);openDialog(productDialog);if(auto&&!matchMedia('(prefers-reduced-motion: reduce)').matches)startSpin();
+ renderSizes();updateDetailWish();applyAngle(0);if(p.back){const preload=new Image();preload.src=p.back;}openDialog(productDialog);startSpin();
 }
 function renderSizes(){$('sizes').innerHTML=sizes.map(s=>'<button class="'+(s===chosenSize?'active':'')+'" data-size="'+esc(s)+'" aria-pressed="'+(s===chosenSize)+'">'+esc(s)+'</button>').join('');}
 $('sizes').addEventListener('click',e=>{const b=e.target.closest('[data-size]');if(b){chosenSize=b.dataset.size;renderSizes();}});
-$('frontView').addEventListener('click',()=>{stopSpin();applyAngle(0);});
-$('backView').addEventListener('click',()=>{stopSpin();applyAngle(180);});
-$('spinToggle').addEventListener('click',()=>spinFrame?stopSpin():startSpin());
+$('frontView').addEventListener('click',()=>{stopSpin();applyAngle(0);resumeSpin(2800);});
+$('backView').addEventListener('click',()=>{stopSpin();applyAngle(180);resumeSpin(2800);});
+
 const stage=$('viewStage');
 stage.addEventListener('pointerdown',e=>{if(e.button!==0)return;stopSpin();drag={id:e.pointerId,x:e.clientX,angle};stage.setPointerCapture(e.pointerId);});
 stage.addEventListener('pointermove',e=>{if(drag?.id===e.pointerId)applyAngle(drag.angle+(e.clientX-drag.x)*.65);});
-['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stage.addEventListener(ev,()=>{drag=null;}));
-stage.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();stopSpin();applyAngle(e.key==='Home'?0:e.key==='End'&&current.back?180:angle+(e.key==='ArrowLeft'?-20:20));}});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stage.addEventListener(ev,()=>{if(drag){drag=null;resumeSpin();}}));
+stage.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();stopSpin();applyAngle(e.key==='Home'?0:e.key==='End'&&current.back?180:angle+(e.key==='ArrowLeft'?-20:20));resumeSpin();}});
 $('detailWish').addEventListener('click',()=>current&&setWishlist(current.id));
 $('addBag').addEventListener('click',()=>{
  if(!current)return;
